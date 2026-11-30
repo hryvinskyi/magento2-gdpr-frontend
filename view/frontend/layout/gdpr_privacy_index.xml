@@ -1,0 +1,25 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="customer_account"/>
+    <body>
+        <referenceContainer name="content">
+            <!-- One customer's requests: a private page, never served from the page cache -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="gdpr.privacy.settings"
+                   template="Hryvinskyi_GdprFrontend::privacy/settings.phtml"
+                   cacheable="false">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Hryvinskyi\GdprFrontend\ViewModel\PrivacySettings</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

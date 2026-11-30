@@ -1,0 +1,22 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+
+/**
+ * The page a confirm or cancel link leads to when it can do nothing: the same words for an unknown request, a token
+ * that is wrong, malformed or expired, a request that moved on, and a session that keeps no token for it, so the page
+ * tells nobody whether a request exists or what became of it
+ *
+ * @var Escaper $escaper
+ */
+?>
+<div class="message error">
+    <span><?= $escaper->escapeHtml(__('This link is not valid any more.')) ?></span>
+</div>

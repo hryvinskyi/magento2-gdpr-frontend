@@ -1,0 +1,21 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+
+/**
+ * The page a guest page or a download link answers when there is nothing at its address: the same words for a page
+ * the store view does not offer and for a download link that opens nothing
+ *
+ * @var Escaper $escaper
+ */
+?>
+<div class="message info">
+    <span><?= $escaper->escapeHtml(__('The page you requested was not found.')) ?></span>
+</div>

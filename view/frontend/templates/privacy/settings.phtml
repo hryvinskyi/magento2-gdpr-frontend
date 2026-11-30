@@ -1,0 +1,256 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Hryvinskyi\GdprFrontend\ViewModel\PrivacySettings;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * The signed-in customer's Privacy Settings: their requests, and the forms that make new ones
+ *
+ * Plain forms that post with the form key; the page needs no script, so moving or delaying scripts changes nothing.
+ *
+ * @var Template $block
+ * @var Escaper $escaper
+ */
+
+$viewModel = $block->getData('view_model');
+if (!$viewModel instanceof PrivacySettings) {
+    return;
+}
+$rows = $viewModel->getRows();
+$formKey = $block->getBlockHtml('formkey');
+$notSet = '—';
+$cancelUrl = $block->getUrl('gdpr/privacy/cancel');
+$downloadUrl = $block->getUrl('gdpr/privacy/download');
+$exportUrl = $block->getUrl('gdpr/privacy/export');
+$eraseUrl = $block->getUrl('gdpr/privacy/erase');
+$exportIntro = __('We prepare a file of the personal data this store holds about you and e-mail you a download link.');
+$eraseConsent = __('I understand that my account and personal data will be deleted and this cannot be undone.');
+$anonymiseConsent = __('I understand that my personal data will be anonymised and this cannot be undone.');
+?>
+<div class="gdpr-privacy-settings">
+    <div class="block gdpr-privacy-requests">
+        <div class="block-title"><strong><?= $escaper->escapeHtml(__('Your requests')) ?></strong></div>
+        <div class="block-content">
+            <?php if ($rows === []): ?>
+                <div class="message info empty">
+                    <span><?= $escaper->escapeHtml(__('You have not made any privacy request yet.')) ?></span>
+                </div>
+            <?php else: ?>
+                <div class="table-wrapper">
+                    <table class="data table">
+                        <caption class="table-caption"><?= $escaper->escapeHtml(__('Your requests')) ?></caption>
+                        <thead>
+                        <tr>
+                            <th scope="col" class="col"><?= $escaper->escapeHtml(__('Request')) ?></th>
+                            <th scope="col" class="col"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                            <th scope="col" class="col"><?= $escaper->escapeHtml(__('Requested')) ?></th>
+                            <th scope="col" class="col"><?= $escaper->escapeHtml(__('Answer due by')) ?></th>
+                            <th scope="col" class="col"><?= $escaper->escapeHtml(__('Runs after')) ?></th>
+                            <th scope="col" class="col">
+                                <?= $escaper->escapeHtml(__('Download available until')) ?>
+                            </th>
+                            <th scope="col" class="col actions"><?= $escaper->escapeHtml(__('Actions')) ?></th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php foreach ($rows as $row): ?>
+                            <?php $archiveUntil = $row['downloadable'] ? $row['archiveExpiresAt'] : null; ?>
+                            <tr>
+                                <td data-th="<?= $escaper->escapeHtmlAttr(__('Request')) ?>" class="col">
+                                    <?= $escaper->escapeHtml($row['type']) ?>
+                                </td>
+                                <td data-th="<?= $escaper->escapeHtmlAttr(__('Status')) ?>" class="col">
+                                    <?= $escaper->escapeHtml($row['status']) ?>
+                                </td>
+                                <td data-th="<?= $escaper->escapeHtmlAttr(__('Requested')) ?>" class="col">
+                                    <?= $escaper->escapeHtml($row['requestedAt']) ?>
+                                </td>
+                                <td data-th="<?= $escaper->escapeHtmlAttr(__('Answer due by')) ?>" class="col">
+                                    <?= $escaper->escapeHtml($row['respondBy']) ?>
+                                </td>
+                                <td data-th="<?= $escaper->escapeHtmlAttr(__('Runs after')) ?>" class="col">
+                                    <?= $escaper->escapeHtml($row['executeAfter'] ?? $notSet) ?>
+                                </td>
+                                <td data-th="<?= $escaper->escapeHtmlAttr(__('Download available until')) ?>"
+                                    class="col">
+                                    <?= $escaper->escapeHtml($archiveUntil ?? $notSet) ?>
+                                </td>
+                                <td data-th="<?= $escaper->escapeHtmlAttr(__('Actions')) ?>" class="col actions">
+                                    <?php if ($row['cancellable']): ?>
+                                        <form method="post"
+                                              action="<?= $escaper->escapeUrl($cancelUrl) ?>">
+                                            <?= /* @noEscape */ $formKey ?>
+                                            <input type="hidden" name="request_id"
+                                                   value="<?= $escaper->escapeHtmlAttr($row['id']) ?>"/>
+                                            <button type="submit" class="action secondary">
+                                                <span><?= $escaper->escapeHtml(__('Cancel')) ?></span>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                    <?php if ($row['downloadable']): ?>
+                                        <form method="post"
+                                              action="<?= $escaper->escapeUrl($downloadUrl) ?>">
+                                            <?= /* @noEscape */ $formKey ?>
+                                            <input type="hidden" name="request_id"
+                                                   value="<?= $escaper->escapeHtmlAttr($row['id']) ?>"/>
+                                            <button type="submit" class="action primary">
+                                                <span><?= $escaper->escapeHtml(__('Download')) ?></span>
+                                            </button>
+                                        </form>
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="block gdpr-privacy-export">
+        <div class="block-title"><strong><?= $escaper->escapeHtml(__('Download a copy of your data')) ?></strong></div>
+        <div class="block-content">
+            <?php if ($viewModel->isExportAllowed()): ?>
+                <p>
+                    <?= $escaper->escapeHtml($exportIntro) ?>
+                </p>
+                <form class="form" method="post"
+                      action="<?= $escaper->escapeUrl($exportUrl) ?>">
+                    <?= /* @noEscape */ $formKey ?>
+                    <div class="actions-toolbar">
+                        <div class="primary">
+                            <button type="submit" class="action primary">
+                                <span><?= $escaper->escapeHtml(__('Request a copy of my data')) ?></span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            <?php else: ?>
+                <div class="message info">
+                    <span><?= $escaper->escapeHtml((string)$viewModel->getExportNotice()) ?></span>
+                </div>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <?php if ($viewModel->isDestructiveAllowed()): ?>
+        <?php $delayMinutes = $viewModel->getDestructiveDelayMinutes(); ?>
+        <?php if ($delayMinutes > 0): ?>
+            <?php $waiting = __(
+                'The request runs %1 minutes after you send it. You can cancel it on this page until then.',
+                $delayMinutes
+            ); ?>
+        <?php else: ?>
+            <?php $waiting = __(
+                'The request runs at the next processing run. You can cancel it on this page until then.'
+            ); ?>
+        <?php endif; ?>
+        <div class="block gdpr-privacy-erase">
+            <div class="block-title"><strong><?= $escaper->escapeHtml(__('Delete my account')) ?></strong></div>
+            <div class="block-content">
+                <p>
+                    <?= $escaper->escapeHtml(__(
+                        'Your account and the personal data this store holds about you will be deleted.'
+                    )) ?>
+                    <?= $escaper->escapeHtml($waiting) ?>
+                </p>
+                <form class="form" method="post"
+                      action="<?= $escaper->escapeUrl($eraseUrl) ?>">
+                    <?= /* @noEscape */ $formKey ?>
+                    <input type="hidden" name="type" value="erase"/>
+                    <fieldset class="fieldset">
+                        <div class="field password required">
+                            <label class="label" for="gdpr-erase-password">
+                                <span><?= $escaper->escapeHtml(__('Your password')) ?></span>
+                            </label>
+                            <div class="control">
+                                <input type="password" name="password" id="gdpr-erase-password" class="input-text"
+                                       autocomplete="current-password" required/>
+                            </div>
+                        </div>
+                        <div class="field choice required">
+                            <input type="checkbox" name="confirm_consequences" value="1" id="gdpr-erase-confirm"
+                                   class="checkbox" required/>
+                            <label class="label" for="gdpr-erase-confirm">
+                                <span>
+                                    <?= $escaper->escapeHtml($eraseConsent) ?>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <div class="actions-toolbar">
+                        <div class="primary">
+                            <button type="submit" class="action primary">
+                                <span><?= $escaper->escapeHtml(__('Delete my account')) ?></span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="block gdpr-privacy-anonymise">
+            <div class="block-title"><strong><?= $escaper->escapeHtml(__('Anonymise my account')) ?></strong></div>
+            <div class="block-content">
+                <p>
+                    <?= $escaper->escapeHtml(__(
+                        'Your personal data is replaced with anonymous values, and you can no longer sign in.'
+                    )) ?>
+                    <?= $escaper->escapeHtml(__(
+                        'Your orders are kept for accounting, with your personal details removed.'
+                    )) ?>
+                    <?= $escaper->escapeHtml($waiting) ?>
+                </p>
+                <form class="form" method="post"
+                      action="<?= $escaper->escapeUrl($eraseUrl) ?>">
+                    <?= /* @noEscape */ $formKey ?>
+                    <input type="hidden" name="type" value="anonymise"/>
+                    <fieldset class="fieldset">
+                        <div class="field password required">
+                            <label class="label" for="gdpr-anonymise-password">
+                                <span><?= $escaper->escapeHtml(__('Your password')) ?></span>
+                            </label>
+                            <div class="control">
+                                <input type="password" name="password" id="gdpr-anonymise-password"
+                                       class="input-text" autocomplete="current-password" required/>
+                            </div>
+                        </div>
+                        <div class="field choice required">
+                            <input type="checkbox" name="confirm_consequences" value="1" id="gdpr-anonymise-confirm"
+                                   class="checkbox" required/>
+                            <label class="label" for="gdpr-anonymise-confirm">
+                                <span>
+                                    <?= $escaper->escapeHtml($anonymiseConsent) ?>
+                                </span>
+                            </label>
+                        </div>
+                    </fieldset>
+                    <div class="actions-toolbar">
+                        <div class="primary">
+                            <button type="submit" class="action primary">
+                                <span><?= $escaper->escapeHtml(__('Anonymise my account')) ?></span>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    <?php else: ?>
+        <div class="block gdpr-privacy-destructive-open">
+            <div class="block-content">
+                <div class="message info">
+                    <span><?= $escaper->escapeHtml((string)$viewModel->getDestructiveNotice()) ?></span>
+                </div>
+            </div>
+        </div>
+    <?php endif; ?>
+</div>

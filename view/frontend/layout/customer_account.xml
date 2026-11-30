@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceBlock name="customer_account_navigation">
+            <!-- Shown only to a customer whose account belongs to a store view that offers the privacy features -->
+            <block class="Hryvinskyi\GdprFrontend\Block\PrivacySettingsLink"
+                   name="customer-account-navigation-gdpr-privacy">
+                <arguments>
+                    <argument name="path" xsi:type="string">gdpr/privacy</argument>
+                    <argument name="label" xsi:type="string" translate="true">Privacy Settings</argument>
+                    <argument name="sortOrder" xsi:type="number">30</argument>
+                </arguments>
+            </block>
+        </referenceBlock>
+    </body>
+</page>

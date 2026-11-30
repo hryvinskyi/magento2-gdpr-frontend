@@ -1,0 +1,28 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="content">
+            <!-- Depends on the token the session keeps: never served from the page cache -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="gdpr.guest.link.form"
+                   template="Hryvinskyi_GdprFrontend::guest/link-form.phtml"
+                   cacheable="false">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">Hryvinskyi\GdprFrontend\ViewModel\GuestLinkForm</argument>
+                    <argument name="linked_request" xsi:type="object">Hryvinskyi\GdprFrontend\ViewModel\GuestLinkedRequest</argument>
+                    <argument name="route" xsi:type="string">gdpr/guest/confirm</argument>
+                    <argument name="intro" xsi:type="string" translate="true">Please confirm your privacy request. Once it is confirmed, it runs as you asked: a copy of your data is prepared and e-mailed to you, or your personal data is deleted or anonymised after the waiting time.</argument>
+                    <argument name="button" xsi:type="string" translate="true">Confirm my request</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>

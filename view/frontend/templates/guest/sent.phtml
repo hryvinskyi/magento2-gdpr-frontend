@@ -1,0 +1,28 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Magento\Framework\Escaper;
+
+/**
+ * The page every claim leads to unless the store refuses it: the same words whether or not the claim matches an
+ * order, so the page tells nobody which orders and addresses exist
+ *
+ * @var Escaper $escaper
+ */
+?>
+<div class="message info">
+    <span>
+        <?= $escaper->escapeHtml(
+            __(
+                'If the details match an order, we will send you an e-mail with a link to confirm your request '
+                . 'within a few minutes.'
+            )
+        ) ?>
+    </span>
+</div>

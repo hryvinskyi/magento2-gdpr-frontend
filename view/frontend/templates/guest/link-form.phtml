@@ -1,0 +1,56 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Hryvinskyi\GdprFrontend\ViewModel\GuestLinkForm;
+use Hryvinskyi\GdprFrontend\ViewModel\GuestLinkedRequest;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * The page of a confirm or cancel link: the request it acts on, what the action does and one button, a post to the
+ * page's own address
+ *
+ * The page changes nothing by itself, because mail scanners open the links they find, and prints no token: the
+ * session keeps it. A plain form that posts with the form key; the page needs no script.
+ *
+ * @var Template $block
+ * @var Escaper $escaper
+ */
+
+$viewModel = $block->getData('view_model');
+$route = $block->getData('route');
+if (!$viewModel instanceof GuestLinkForm || !is_string($route)) {
+    return;
+}
+$linked = $block->getData('linked_request');
+$typeLabel = $linked instanceof GuestLinkedRequest ? $linked->getTypeLabel() : null;
+$requestedAt = $linked instanceof GuestLinkedRequest ? $linked->getRequestedAt() : null;
+$intro = $block->getData('intro');
+$button = $block->getData('button');
+?>
+<div class="gdpr-guest-link">
+    <?php if ($typeLabel !== null && $requestedAt !== null): ?>
+        <p><strong><?= $escaper->escapeHtml(__('%1, requested on %2.', $typeLabel, $requestedAt)) ?></strong></p>
+    <?php endif; ?>
+    <p><?= $escaper->escapeHtml(is_scalar($intro) || $intro instanceof Stringable ? (string)$intro : '') ?></p>
+    <form class="form" method="post" action="<?= $escaper->escapeUrl($viewModel->getActionUrl($route)) ?>">
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        <div class="actions-toolbar">
+            <div class="primary">
+                <button type="submit" class="action primary">
+                    <span>
+                        <?= $escaper->escapeHtml(
+                            is_scalar($button) || $button instanceof Stringable ? (string)$button : ''
+                        ) ?>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

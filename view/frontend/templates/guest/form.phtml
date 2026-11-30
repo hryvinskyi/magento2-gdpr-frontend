@@ -1,0 +1,129 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Hryvinskyi\GdprFrontend\ViewModel\GuestRequestForm;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * The form a shopper without an account sends a privacy request from: an order's number, its e-mail address, its
+ * billing last name or postcode, and the type of request
+ *
+ * A plain form that posts with the form key; the page needs no script, so moving or delaying scripts changes nothing.
+ *
+ * @var Template $block
+ * @var Escaper $escaper
+ */
+
+$viewModel = $block->getData('view_model');
+if (!$viewModel instanceof GuestRequestForm) {
+    return;
+}
+$intro = [
+    __('If you ordered without an account, you can ask for the personal data this store holds about you.'),
+    __('Enter the details of one of your orders.'),
+    __('We send a link to confirm the request to the e-mail address of that order.'),
+];
+$types = [
+    'export' => [
+        __('A copy of my data'),
+        [__('We prepare a file of the personal data this store holds about you and e-mail you a download link.')],
+    ],
+    'erase' => [
+        __('Delete my data'),
+        [
+            __('Your personal data is deleted after a waiting time in which you can still cancel.'),
+            __('Records the store must keep, such as orders, are kept without your personal details.'),
+        ],
+    ],
+    'anonymise' => [
+        __('Anonymise my data'),
+        [
+            __('Your personal data is replaced with anonymous values after a waiting time in which you can cancel.'),
+            __('Your orders are kept for accounting, without your personal details.'),
+        ],
+    ],
+];
+?>
+<div class="gdpr-guest-request">
+    <p>
+        <?php foreach ($intro as $sentence): ?>
+            <?= $escaper->escapeHtml($sentence) ?>
+        <?php endforeach; ?>
+    </p>
+    <form class="form" method="post" action="<?= $escaper->escapeUrl($block->getUrl('gdpr/guest/submit')) ?>">
+        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+        <fieldset class="fieldset">
+            <div class="field required">
+                <label class="label" for="gdpr-guest-order-number">
+                    <span><?= $escaper->escapeHtml(__('Order number')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="text" name="order_number" id="gdpr-guest-order-number" class="input-text"
+                           value="<?= $escaper->escapeHtmlAttr($viewModel->getOrderNumber()) ?>"
+                           autocomplete="off" required/>
+                </div>
+            </div>
+            <div class="field required">
+                <label class="label" for="gdpr-guest-email">
+                    <span><?= $escaper->escapeHtml(__('E-mail address of the order')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="email" name="email" id="gdpr-guest-email" class="input-text"
+                           value="<?= $escaper->escapeHtmlAttr($viewModel->getEmail()) ?>"
+                           autocomplete="email" required/>
+                </div>
+            </div>
+            <div class="field required">
+                <label class="label" for="gdpr-guest-verify-by">
+                    <span><?= $escaper->escapeHtml(__('Verify with')) ?></span>
+                </label>
+                <div class="control">
+                    <select name="verify_by" id="gdpr-guest-verify-by">
+                        <option value="lastname"><?= $escaper->escapeHtml(__('Billing last name')) ?></option>
+                        <option value="postcode"><?= $escaper->escapeHtml(__('Billing ZIP/postcode')) ?></option>
+                    </select>
+                </div>
+            </div>
+            <div class="field required">
+                <label class="label" for="gdpr-guest-verify-value">
+                    <span><?= $escaper->escapeHtml(__('Billing last name or ZIP/postcode')) ?></span>
+                </label>
+                <div class="control">
+                    <input type="text" name="verify_value" id="gdpr-guest-verify-value" class="input-text"
+                           autocomplete="off" required/>
+                </div>
+            </div>
+            <div class="field choice required">
+                <span class="label"><span><?= $escaper->escapeHtml(__('What would you like us to do?')) ?></span></span>
+                <?php foreach ($types as $type => [$label, $description]): ?>
+                    <div class="control">
+                        <input type="radio" name="type" class="radio"
+                               id="gdpr-guest-type-<?= $escaper->escapeHtmlAttr($type) ?>"
+                               value="<?= $escaper->escapeHtmlAttr($type) ?>"
+                            <?= $type === 'export' ? 'checked' : '' ?>/>
+                        <label class="label" for="gdpr-guest-type-<?= $escaper->escapeHtmlAttr($type) ?>">
+                            <strong><?= $escaper->escapeHtml($label) ?></strong>
+                            <?php foreach ($description as $sentence): ?>
+                                <span><?= $escaper->escapeHtml($sentence) ?></span>
+                            <?php endforeach; ?>
+                        </label>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </fieldset>
+        <div class="actions-toolbar">
+            <div class="primary">
+                <button type="submit" class="action primary">
+                    <span><?= $escaper->escapeHtml(__('Send request')) ?></span>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

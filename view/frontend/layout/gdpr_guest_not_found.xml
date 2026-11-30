@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <update handle="gdpr_guest_page"/>
+    <body>
+        <referenceContainer name="content">
+            <!-- Answers an address that may carry a token: never served from the page cache -->
+            <block class="Magento\Framework\View\Element\Template"
+                   name="gdpr.guest.not.found"
+                   template="Hryvinskyi_GdprFrontend::guest/not-found.phtml"
+                   cacheable="false"/>
+        </referenceContainer>
+    </body>
+</page>

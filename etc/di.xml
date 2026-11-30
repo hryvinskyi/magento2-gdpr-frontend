@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <!-- Global: the links are built for e-mails sent from cron and the admin as well as from the storefront -->
+    <preference for="Hryvinskyi\GdprApi\Api\SubjectLinksInterface"
+                type="Hryvinskyi\GdprFrontend\Model\Links\StorefrontSubjectLinks"/>
+    <type name="Hryvinskyi\GdprFrontend\Model\Links\StorefrontSubjectLinks">
+        <arguments>
+            <argument name="urlBuilder" xsi:type="object" shared="false">Magento\Framework\Url</argument>
+        </arguments>
+    </type>
+    <!-- Storefront failures are written to the privacy log channel, with the exception's class and code only -->
+    <type name="Hryvinskyi\GdprFrontend\Model\Privacy\RequestOutcome">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hryvinskyi\Gdpr\Model\Log\Logger</argument>
+        </arguments>
+    </type>
+    <type name="Hryvinskyi\GdprFrontend\Model\Guest\ClaimSubmission">
+        <arguments>
+            <argument name="logger" xsi:type="object">Hryvinskyi\Gdpr\Model\Log\Logger</argument>
+        </arguments>
+    </type>
+</config>

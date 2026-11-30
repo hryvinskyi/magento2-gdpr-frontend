@@ -1,0 +1,32 @@
+<?php
+/**
+ * Copyright (c) 2026. Volodymyr Hryvinskyi. All rights reserved.
+ * Author: Volodymyr Hryvinskyi <volodymyr@hryvinskyi.com>
+ * GitHub: https://github.com/hryvinskyi
+ */
+
+declare(strict_types=1);
+
+use Hryvinskyi\GdprFrontend\ViewModel\GuestLinkedRequest;
+use Magento\Framework\Escaper;
+use Magento\Framework\View\Element\Template;
+
+/**
+ * The page after a guest confirmed a request: from when it runs, and how to cancel it until then
+ *
+ * @var Template $block
+ * @var Escaper $escaper
+ */
+
+$viewModel = $block->getData('view_model');
+$runsAfter = $viewModel instanceof GuestLinkedRequest ? $viewModel->getRunsAfter() : null;
+?>
+<div class="message success">
+    <span>
+        <?= $escaper->escapeHtml(__('Your request is confirmed.')) ?>
+        <?php if ($runsAfter !== null): ?>
+            <?= $escaper->escapeHtml(__('It runs from %1.', $runsAfter)) ?>
+        <?php endif; ?>
+    </span>
+</div>
+<p><?= $escaper->escapeHtml(__('To cancel it before then, use the cancel link in the e-mail we have sent you.')) ?></p>
