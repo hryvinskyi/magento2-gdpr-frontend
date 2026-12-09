@@ -2,7 +2,7 @@
     "name": "hryvinskyi/magento2-gdpr-frontend",
     "description": "Storefront pages of the GDPR data-subject rights suite: My Account Privacy Settings, the guest request form, the confirm and cancel pages of guest e-mails, the archive download, and the storefront links of its e-mails",
     "type": "magento2-module",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "license": "MIT",
     "authors": [
         {
@@ -22,6 +22,9 @@
     },
     "require-dev": {
         "hryvinskyi/magento2-gdpr-sales": "^1.0"
+    },
+    "suggest": {
+        "hryvinskyi/magento2-privacy-consent-gdpr-frontend": "Shows the customer's privacy consents on the Privacy Settings page"
     },
     "autoload": {
         "files": [
